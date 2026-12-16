@@ -6,7 +6,7 @@
 
 [阅读论文（PDF）](paper/occupational-dna.pdf) · [研究方法](docs/methodology.md) · [数据来源](data/README.md) · [复现指南](docs/reproduction.md)
 
-[![《重塑职业 DNA》英文论文标题与摘要，点击阅读完整论文（PDF）](docs/assets/manuscript-abstract.webp)](paper/occupational-dna.pdf)
+[![论文选页：摘要、职业分布、任务映射与模拟结果。点击阅读完整论文（PDF）。](docs/assets/paper-preview.webp)](paper/occupational-dna.pdf)
 
 ## 生成式 AI 如何改变一份工作的任务构成？
 

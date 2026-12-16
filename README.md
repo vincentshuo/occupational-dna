@@ -6,7 +6,7 @@
 
 [Read the paper (PDF)](paper/occupational-dna.pdf) · [Methods](docs/methodology.md) · [Data](data/README.md) · [Reproduce the study](docs/reproduction.md)
 
-[![Title and abstract of Reshaping Occupational DNA: Evolution Strategies in the Generative AI Era. Open the full paper (PDF).](docs/assets/manuscript-abstract.webp)](paper/occupational-dna.pdf)
+[![Paper preview: abstract, occupational space, task mapping and simulation results. Open the full PDF.](docs/assets/paper-preview.webp)](paper/occupational-dna.pdf)
 
 ## How does generative AI change the work inside a job?
 
