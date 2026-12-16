@@ -6,16 +6,10 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 import time
 from typing import Dict, List, Tuple
 
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
-
 from occupational_dna.curriculum_pruner import (
-    DATA_DIR,
     PROCESSED_DIR,
     read_json,
     write_json,
@@ -24,11 +18,6 @@ from occupational_dna.curriculum_pruner import (
     load_tasks_and_weights,
     build_similarity_matrix,
     compute_course_metrics
-)
-
-
-DELIVERABLES_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "deliverables_adoption_package", "curriculum_pruner_jsons")
 )
 
 
@@ -252,16 +241,6 @@ def run_recompute(quantiles: dict) -> Dict[str, object]:
         prune_add_v2_path = os.path.join(PROCESSED_DIR, f"prune_add_{program_id}_v2.json")
         write_json(prune_add_v2_path, prune_add_v2)
 
-        if os.path.isdir(DELIVERABLES_DIR):
-            deliverable_path = os.path.join(DELIVERABLES_DIR, f"course_metrics_{program_id}.json")
-            if os.path.exists(deliverable_path):
-                write_json(deliverable_path, payload)
-            write_summary(program_id, horizon_year, scenario, eta, payload["courses"], DELIVERABLES_DIR)
-            deliverable_v2 = os.path.join(DELIVERABLES_DIR, f"course_metrics_{program_id}_v2.json")
-            deliverable_prune_v2 = os.path.join(DELIVERABLES_DIR, f"prune_add_{program_id}_v2.json")
-            write_json(deliverable_prune_v2, prune_add_v2)
-            write_json(deliverable_v2, payload)
-
         outputs.append({
             "program_id": program_id,
             "course_metrics": per_course_path,
@@ -273,10 +252,6 @@ def run_recompute(quantiles: dict) -> Dict[str, object]:
     xml_path = os.path.join(PROCESSED_DIR, "ai_overlap_v2_summary.xml")
     with open(xml_path, "w", encoding="utf-8") as f:
         f.write(xml_text)
-    if os.path.isdir(DELIVERABLES_DIR):
-        deliverable_xml = os.path.join(DELIVERABLES_DIR, "ai_overlap_v2_summary.xml")
-        with open(deliverable_xml, "w", encoding="utf-8") as f:
-            f.write(xml_text)
     return {"outputs": outputs, "summary_xml": xml_path}
 
 

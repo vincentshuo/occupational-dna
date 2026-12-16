@@ -1,103 +1,64 @@
 # Reshaping Occupational DNA
 
-**A reproducible computational study of how generative AI reallocates occupational tasks and changes the design of post-secondary curricula.**
+**English** · [简体中文](README.zh-CN.md)
 
-[Full paper (PDF)](build/main.pdf) · [Explore the data](data/README.md) · [Reproduce the analysis](#reproduce-the-analysis)
+**2026 Interdisciplinary Contest in Modeling** · Problem F · Team 2621043
 
-<p align="center">
-  <a href="build/main.pdf">
-    <img src="assets/manuscript-abstract.webp" alt="Abstract page of Reshaping Occupational DNA" width="72%">
-  </a>
-  <br>
-  <sub><a href="build/main.pdf">Read the full paper (PDF)</a></sub>
-</p>
+[Read the paper (PDF)](paper/occupational-dna.pdf) · [Methods](docs/methodology.md) · [Data](data/README.md) · [Reproduce the study](docs/reproduction.md)
 
-## Research question
+[![Title and abstract of Reshaping Occupational DNA: Evolution Strategies in the Generative AI Era. Open the full paper (PDF).](docs/assets/manuscript-abstract.webp)](paper/occupational-dna.pdf)
 
-Generative AI changes work through individual tasks rather than through occupational labels. This study asks how those task-level changes can be measured, projected through technology adoption, and translated into defensible curriculum reform.
+## How does generative AI change the work inside a job?
 
-The framework connects three levels of analysis:
+A court reporter takes down testimony and checks the transcript against the original record. In our 2035 baseline scenario, shorthand loses **2.17 percentage points** of the task mix while verification gains **2.22**. A single automation score for the occupation would hide that distinction. [Compare task shifts across all three occupations](docs/methodology.md#comparing-task-shares).
 
-1. **Occupational selection.** Six O*NET descriptors define a three-dimensional heterogeneity space. A constrained maximum-area search selects representative STEM, skilled-trade, and arts occupations.
-2. **Task dynamics.** Each occupation is represented as a Task DNA: its twenty most salient O*NET tasks, weighted by importance and frequency. A nine-dimension capability scale separates substitution pressure from complementarity, and an adoption trajectory projects changing task shares.
-3. **Curriculum decisions.** Course descriptions are evaluated on employability contribution, humanistic value, and AI overlap to produce conservative **KEEP**, **TRANSFORM**, and **PRUNE** recommendations.
+## What changes in the classroom?
 
-## Study cases
+We evaluated **32 course records** across three programs. The model flagged **six for redesign** and none for removal. At Generations College, for example, it flagged *Machine Shorthand Theory*. One way to redesign an exercise would be to have students check a machine transcript against testimony and justify each correction.
 
-| Domain | Occupation | SOC code |
-|---|---|---:|
-| STEM | Robotics Engineers | 17-2199.08 |
-| Skilled trades | First-Line Supervisors of Mechanics, Installers, and Repairers | 49-1011.00 |
-| Arts and media | Court Reporters and Simultaneous Captioners | 27-3092.00 |
+| Occupation | Tasks | Program and results | Redesign | Rank stability (τ) |
+|---|---:|---|---:|---:|
+| Robotics engineers | 20 | [Carnegie Mellon · MRSD](data/processed/robustness_summary_mrsd_cmu_O_variants_final.json) | 3 of 17 | 0.83 |
+| Supervisors of mechanics, installers and repairers | 20 | [Universal Technical Institute · Diesel Technology](data/processed/robustness_summary_uti_diesel_O_variants_final.json) | 2 of 8 | 0.29 |
+| Court reporters and simultaneous captioners | 14 | [Generations College · Court Reporting](data/processed/robustness_summary_generations_court_reporting_O_variants_final.json) | 1 of 7 | 0.14 |
 
-The constrained search identifies this triangle with an area of **0.262221** in the normalized O*NET feature space. The same selection is recovered when the candidate pool is expanded from 200 to 800 occupations per domain.
+**The shortlist stayed the same, but the rankings moved.** We varied the jobs each program prepares students for, from one occupation to seven. The same courses were flagged at all three settings (Jaccard similarity 1.00). The rankings by contribution to employability were less stable, especially in court reporting. The final column compares the narrowest and widest settings using Kendall’s τ.
 
-## Main findings
+These are scenario results, not forecasts of job losses. The recommendations are prompts for curriculum review, not decisions made by the institutions.
 
-- The relevant unit of change is the task portfolio: Gen-AI can compress some tasks while increasing the value of judgment, coordination, physical operations, and verification in the same occupation.
-- The framework leads to distinct transition paths across the three cases, rather than a single “high-risk” label for an occupation.
-- Across three exemplar programs, the recommended **TRANSFORM** sets are unchanged when the intended employment set is varied from narrow to wide definitions (Jaccard similarity = **1.00** for every program).
-- Employment-contribution rankings are less stable for the skilled-trade and court-reporting programs. The framework is portable, but the target occupation set must be specified afresh when it is applied elsewhere.
+## How it works
 
-These are scenario-based structural results. They describe task reallocation under explicit assumptions about Gen-AI capabilities and adoption; they are not forecasts of employment levels or a basis for automatic course removal.
+1. **Choose contrasting occupations.** Six O\*NET descriptors define a three-dimensional space. The same three occupations form the largest triangle at all [three candidate limits](data/processed/max_area_triangle_strict_sensitivity.json).
+2. **Build the Task DNA.** Represent each occupation by up to 20 tasks weighted by importance and frequency. Score where AI can substitute for or complement human work across nine capability dimensions.
+3. **Model adoption.** Recalculate task shares from 2024 to 2035 under slow, baseline and fast adoption, each at five response strengths.
+4. **Review courses.** Compare course descriptions with the changing task mix. Combine employability, humanistic value and AI overlap to recommend `KEEP`, `TRANSFORM` or `PRUNE`.
 
-## Repository map
+[Explore the occupational space](docs/assets/occupational-heterogeneity.webp) · [Follow one task through the model](docs/methodology.md) · [See the paper figures](paper/figures)
+
+## Quick start
+
+From the repository root with [uv](https://docs.astral.sh/uv/) and Python 3.14:
+
+```bash
+uv sync --locked
+uv run pytest -q
+uv run occupational-dna reproduce
+```
+
+The default run checks the extracted tasks against the saved semantic labels, then writes new results to `build/run-*/`. It needs no model download. See the [reproduction guide](docs/reproduction.md) for fresh MiniLM labels, individual stages and the LaTeX build.
+
+## Repository guide
 
 | Path | Contents |
 |---|---|
-| [`main.tex`](main.tex) and [`sections/`](sections) | Manuscript source and bibliography |
-| [`occupational_dna/`](occupational_dna) | Reproducible extraction, selection, simulation, and curriculum-analysis pipelines |
-| [`occupational_dna/tests/`](occupational_dna/tests) | Unit and invariant tests for the core computations |
-| [`data/raw/`](data/raw) | Source datasets and curriculum records; see the [data guide](data/README.md) for provenance |
-| [`data/processed/`](data/processed) | Derived task DNA, scenarios, robustness summaries, and audit artifacts |
-| [`figures/`](figures) | Manuscript figures and their source outputs |
+| [paper/](paper) | Original PDF, LaTeX source, bibliography, figures and tables |
+| [occupational_dna/](occupational_dna) · [tests/](tests) | Analysis, command-line entry point and regression tests |
+| [data/](data/README.md) | Source records, scenario assumptions and results |
+| [docs/](docs) | Methods, reproduction instructions and README visuals |
+| [research/](research/README.md) | Literature review and historical materials |
 
-## Reproduce the analysis
+## Citation and license
 
-The project uses Python 3.14 or later and [uv](https://docs.astral.sh/uv/). The committed data snapshot contains the sources used for the current results. To refresh directly downloadable sources, use the data retrieval script described in [`data/README.md`](data/README.md).
+Team 2621043 (2026). [*Reshaping Occupational DNA: Evolution Strategies in the Generative AI Era*](paper/occupational-dna.pdf). Interdisciplinary Contest in Modeling, Problem F.
 
-```bash
-uv sync --group dev
-uv run pytest occupational_dna/tests -q
-```
-
-The full analytical sequence is explicit. Run it from the repository root when regenerating the study outputs:
-
-```bash
-uv run python occupational_dna/onet_triangle_search_all.py --mapping strict
-
-for soc in 17-2199.08 49-1011.00 27-3092.00; do
-  uv run python occupational_dna/extract_task_dna.py --soc "$soc"
-  uv run python occupational_dna/relabel_task_dna_authoritative_sc.py \
-    --input "data/processed/task_dna_${soc}.csv"
-  uv run python occupational_dna/aggregate_authoritative_sc.py \
-    --input "data/processed/task_dna_${soc}_authoritative_sc.csv"
-done
-
-uv run python occupational_dna/adoption_task_share_forecast.py
-uv run python occupational_dna/curriculum_pruner.py
-uv run python occupational_dna/o_variants_sensitivity.py
-```
-
-The Task DNA relabeling stage uses `sentence-transformers/all-MiniLM-L6-v2` in the reported run. Install `sentence-transformers` and retain the model version when reproducing that stage; its recorded provenance is stored beside each authoritative Task DNA summary in `data/processed/`.
-
-To compile the manuscript:
-
-```bash
-latexmk -xelatex -interaction=nonstopmode -synctex=1 \
-  -outdir=build -auxdir=build main.tex
-```
-
-## Data and reproducibility notes
-
-The study draws on O*NET 30.1 task, work-context, work-activity, and ability tables, plus the program records under `data/raw/curricula/`. Generated outputs preserve task weights, capability assignments, summary statistics, and sensitivity artifacts so the transformation from source data to manuscript claims can be inspected.
-
-Some raw materials are distributed under their providers’ own terms. The repository’s MIT license applies to original code and documentation; consult the upstream source and [`data/README.md`](data/README.md) before redistributing third-party data.
-
-## Citation
-
-If this repository informs your work, please cite the manuscript title and link to this repository. A formal archival identifier will be added when one is available.
-
-## License
-
-[MIT](LICENSE)
+The code is available under the [MIT License](LICENSE). Third-party datasets and publications retain their original terms. See [data provenance](data/README.md).

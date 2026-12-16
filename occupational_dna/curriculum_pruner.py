@@ -8,10 +8,10 @@ import time
 from typing import Dict, List, Tuple
 
 
-DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
+DATA_DIR = "data"
 RAW_DIR = os.path.join(DATA_DIR, "raw", "curricula")
 PROCESSED_DIR = os.path.join(DATA_DIR, "processed")
-FIGURES_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "figures"))
+FIGURES_DIR = os.path.join("paper", "figures")
 
 DIMENSION_PARAMS = {
     "D1": {"Mk": 0.90, "sk": 0.50, "ck": 0.85, "rho": 0.35},

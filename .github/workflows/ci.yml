@@ -1,0 +1,23 @@
+name: Study checks
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run --locked pytest -q
+      - run: uv run --locked occupational-dna reproduce
+      - name: Compare course decisions with the study snapshot
+        run: |
+          for report in data/processed/robustness_summary_*_O_variants_final.json; do
+            diff -u "$report" build/run-*/"$report"
+          done

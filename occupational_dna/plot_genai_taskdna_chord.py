@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Draw a chord-style GenAI capability -> Task DNA mapping for each occupation.
-Outputs one PDF per SOC code under figures/ and XML summaries under data/processed/.
+Outputs one PDF per SOC code under paper/figures/ and XML summaries under data/processed/.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "processed"
-FIG_DIR = ROOT / "figures"
+FIG_DIR = ROOT / "paper" / "figures"
 
 DIM_ORDER = [f"D{i}" for i in range(1, 10)]
 OCCUPATIONS = [

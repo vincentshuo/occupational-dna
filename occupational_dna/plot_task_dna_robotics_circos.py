@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate a maximalist circular heatmap ("task DNA") for Robotics Engineers.
-Outputs a single PDF under figures/.
+Outputs a single PDF under paper/figures/.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIG_DIR = ROOT / "figures"
+FIG_DIR = ROOT / "paper" / "figures"
 
 
 def _soft_clip(values: np.ndarray) -> np.ndarray:

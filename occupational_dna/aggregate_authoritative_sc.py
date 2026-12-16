@@ -70,8 +70,8 @@ def to_hist(
     hist = {f"{level:.2f}": 0.0 for level in levels}
     for v, w in zip(values, weights):
         key = f"{v:.2f}"
-        if key in hist:
-            hist[key] += w
+        # Preserve legacy bins, but never drop mass from newer score levels.
+        hist[key] = hist.get(key, 0.0) + w
     return {k: round(v, 6) for k, v in hist.items()}
 
 

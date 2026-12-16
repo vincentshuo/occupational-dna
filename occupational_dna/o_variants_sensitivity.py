@@ -16,10 +16,10 @@ from dataclasses import dataclass
 from typing import Dict, Iterable, List, Tuple
 
 
-DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
+DATA_DIR = "data"
 RAW_DIR = os.path.join(DATA_DIR, "raw")
 PROCESSED_DIR = os.path.join(DATA_DIR, "processed")
-FIGURES_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "figures"))
+FIGURES_DIR = os.path.join("paper", "figures")
 
 ONET_DIR = os.path.join(RAW_DIR, "onet", "db_30_1_text")
 TASK_STATEMENTS = os.path.join(ONET_DIR, "Task Statements.txt")
