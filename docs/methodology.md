@@ -25,6 +25,12 @@ $$
 
 In the [2035 baseline](../data/processed/p_share_27-3092.00_Baseline_eta1.0.csv) with η = 1, shorthand accounts for 7.58% of the portfolio, down 2.17 percentage points from its initial weight. Verification (task 8662) moves from 5.98% to 8.20%. The comparison uses `w`, **not** the 2024 simulation, which already assumes adoption. Changes in shares do not imply changes in hours or headcount.
 
+## Comparing task shares
+
+![Largest modeled decreases and increases in task shares for robotics engineers, repair supervisors and court reporters.](assets/task-shifts.svg)
+
+Each row shows the largest decrease and increase relative to the original O\*NET task weights. The two changes need not balance because the model redistributes shares across all tasks in the occupation. [中文版图表](assets/task-shifts.zh-CN.svg) · [Underlying data](../data/README.md)
+
 ## Reviewing a curriculum
 
 The [course analysis](../occupational_dna/curriculum_pruner.py) compares course descriptions and tasks using text similarity. It uses the program's expected graduation horizon, not the 2035 chart endpoint. The [second pass](../occupational_dna/recompute_ai_overlap_v2.py) recalculates overlap and applies within-program quantiles, weighted by credits where available.

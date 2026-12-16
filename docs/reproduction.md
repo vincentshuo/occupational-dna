@@ -46,7 +46,7 @@ python -m occupational_dna.o_variants_sensitivity
 
 The example uses existing labels. If the task inputs change, regenerate labels before aggregation with `python -m occupational_dna.relabel_task_dna_authoritative_sc --input data/processed/task_dna_17-2199.08.csv` in an environment synced with `--extra semantic`. Repeat for every changed occupation. The sensitivity stage requires the v2 course metrics.
 
-## Rebuild the paper and README charts
+## Rebuild the paper and task comparison charts
 
 From the repository root, run `uv run python -m occupational_dna.readme_chart` to regenerate both SVGs from the checked-in CSVs.
 

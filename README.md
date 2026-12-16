@@ -2,15 +2,15 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**When generative AI changes the tasks inside a job, what should students learn?**
+**2026 Interdisciplinary Contest in Modeling** · Problem F · Team 2621043
 
 [Read the paper (PDF)](paper/occupational-dna.pdf) · [Methods](docs/methodology.md) · [Data](data/README.md) · [Reproduce the study](docs/reproduction.md)
 
-A court reporter takes down testimony and checks the transcript against the original record. In our 2035 baseline scenario, shorthand loses **2.17 percentage points** of the task mix while verification gains **2.22**. A single automation score for the occupation would hide that distinction.
+[![Title and abstract of Reshaping Occupational DNA: Evolution Strategies in the Generative AI Era. Open the full paper (PDF).](docs/assets/manuscript-abstract.webp)](paper/occupational-dna.pdf)
 
-![Largest modeled task-share changes: debugging to supervision in robotics, scheduling to inspection in repair, and shorthand to verification in court reporting.](docs/assets/task-shifts.svg)
+## How does generative AI change the work inside a job?
 
-Each row shows the largest decrease and increase relative to the original O\*NET task weights. The two tasks need not balance: the model redistributes shares across the entire occupation. [Inspect the underlying data](data/README.md).
+A court reporter takes down testimony and checks the transcript against the original record. In our 2035 baseline scenario, shorthand loses **2.17 percentage points** of the task mix while verification gains **2.22**. A single automation score for the occupation would hide that distinction. [Compare task shifts across all three occupations](docs/methodology.md#comparing-task-shares).
 
 ## What changes in the classroom?
 
