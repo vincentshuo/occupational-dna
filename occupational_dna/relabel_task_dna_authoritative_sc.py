@@ -714,7 +714,7 @@ def _paths_for_soc(soc_code: str) -> Dict[str, Path]:
         "anomaly_md": Path(f"data/processed/task_dna_{soc_code}_authoritative_anomaly_report.md"),
         "summary_json": Path(f"data/processed/task_dna_{soc_code}_authoritative_summary.json"),
         "summary_xml": Path(f"data/processed/task_dna_{soc_code}_authoritative_summary.xml"),
-        "fig_path": Path(f"figures/task_dna_{soc_code}_authoritative_sc_distribution.pdf"),
+        "fig_path": Path(f"paper/figures/task_dna_{soc_code}_authoritative_sc_distribution.pdf"),
     }
 
 

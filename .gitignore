@@ -43,6 +43,15 @@ Thumbs.db
 .coverage
 htmlcov/
 
-# Allow compiled PDF output
-!build/
-!build/main.pdf
+# Local tools and LaTeX intermediates
+.cursor/
+.venv*/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.xdv

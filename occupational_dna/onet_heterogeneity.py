@@ -540,8 +540,8 @@ def build_mapping_notes(
 def main() -> None:
     zip_path = Path("data/raw/onet/db_30_1_text.zip")
     output_csv = Path("data/processed/career_features.csv")
-    fig1 = Path("figures/fig1_heterogeneity_3d.pdf")
-    fig2 = Path("figures/fig2_projections.pdf")
+    fig1 = Path("paper/figures/fig1_heterogeneity_3d.pdf")
+    fig2 = Path("paper/figures/fig2_projections.pdf")
     mapping_notes_path = Path("data/mapping_notes.md")
 
     labels = [

@@ -17,7 +17,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "processed"
-FIG_DIR = ROOT / "figures"
+FIG_DIR = ROOT / "paper" / "figures"
 
 OCCUPATIONS = [
     ("17-2199.08", "Robotics Engineers"),

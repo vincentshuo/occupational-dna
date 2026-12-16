@@ -6,8 +6,8 @@ Outputs:
 - data/processed/task_dna_{soc}_summary.json (key stats)
 - data/processed/task_dna_{soc}_summary.xml
 - data/processed/task_dna_{soc}_anomaly_report.md
-- figures/task_dna_{soc}_weights.pdf
-- figures/task_dna_{soc}_weights_legend.pdf
+- paper/figures/task_dna_{soc}_weights.pdf
+- paper/figures/task_dna_{soc}_weights_legend.pdf
 """
 from __future__ import annotations
 
@@ -445,7 +445,7 @@ def build_outputs_for_soc(source: Path, soc_code: str, top_n: int = TOP_N) -> No
     summary_json = Path(f"data/processed/task_dna_{soc_code}_summary.json")
     summary_xml = Path(f"data/processed/task_dna_{soc_code}_summary.xml")
     anomaly_md = Path(f"data/processed/task_dna_{soc_code}_anomaly_report.md")
-    fig_path = Path(f"figures/task_dna_{soc_code}_weights.pdf")
+    fig_path = Path(f"paper/figures/task_dna_{soc_code}_weights.pdf")
 
     tasks = load_task_statements(source, soc_code)
     rows, selected_n = write_task_dna_csv(

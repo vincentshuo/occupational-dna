@@ -741,9 +741,9 @@ def main() -> None:
     output_triangle_sensitivity = Path(f"data/processed/max_area_triangle_{suffix}_sensitivity.json")
     output_report = Path(f"data/processed/max_area_triangle_{suffix}_search_report.md")
     output_mapping_used = Path("data/processed/domain_mapping_used.md")
-    fig_3d = Path(f"figures/fig_heterogeneity_3d_all_points_{suffix}_tight.pdf")
-    fig_2d = Path(f"figures/fig_heterogeneity_2d_projections_all_points_{suffix}.pdf")
-    fig_sensitivity = Path(f"figures/fig_sensitivity_candidate_scale_{suffix}.pdf")
+    fig_3d = Path(f"paper/figures/fig_heterogeneity_3d_all_points_{suffix}_tight.pdf")
+    fig_2d = Path(f"paper/figures/fig_heterogeneity_2d_projections_all_points_{suffix}.pdf")
+    fig_sensitivity = Path(f"paper/figures/fig_sensitivity_candidate_scale_{suffix}.pdf")
 
     run_dummy_demo()
     tables = load_onet_tables(source_path)

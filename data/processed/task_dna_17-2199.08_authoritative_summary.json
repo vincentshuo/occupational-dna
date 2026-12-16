@@ -1,5 +1,5 @@
 {
-  "input_csv": "/Users/shiwen/Downloads/ICM-FORMAL/data/processed/task_dna_17-2199.08.csv",
+  "input_csv": "data/processed/task_dna_17-2199.08.csv",
   "output_csv": "data/processed/task_dna_17-2199.08_authoritative_sc.csv",
   "rows": 20,
   "dim_counts": {

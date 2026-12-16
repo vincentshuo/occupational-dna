@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate a word cloud for Robotics Engineers Task DNA with top tasks highlighted.
-Outputs a PDF under figures/ and a summary XML under data/processed/.
+Outputs a PDF under paper/figures/ and a summary XML under data/processed/.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Dict, Iterable, List, Tuple
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIG_DIR = ROOT / "figures"
+FIG_DIR = ROOT / "paper" / "figures"
 DATA_DIR = ROOT / "data" / "processed"
 
 EXPECTED_COLUMNS = [

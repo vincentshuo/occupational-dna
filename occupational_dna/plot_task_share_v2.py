@@ -11,8 +11,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import importlib.util
-import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -20,19 +18,12 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
-module_path = ROOT / "code" / "adoption_task_share_forecast.py"
-spec = importlib.util.spec_from_file_location("adoption_task_share_forecast", module_path)
-if spec is None or spec.loader is None:
-    raise ImportError("无法加载 adoption_task_share_forecast.py")
-module = importlib.util.module_from_spec(spec)
-sys.modules["adoption_task_share_forecast"] = module
-spec.loader.exec_module(module)
-
-build_adoption_scenarios = module.build_adoption_scenarios
-build_time_grid = module.build_time_grid
-load_adoption_anchors = module.load_adoption_anchors
-load_scenario_config = module.load_scenario_config
+from occupational_dna.adoption_task_share_forecast import (
+    build_adoption_scenarios,
+    build_time_grid,
+    load_adoption_anchors,
+    load_scenario_config,
+)
 
 
 STOPWORDS = {
@@ -372,8 +363,8 @@ def write_shortlabel_table(task_dna: pd.DataFrame, output_path: Path) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Plot task share v2.")
-    parser.add_argument("--output_dir", default="figures")
-    parser.add_argument("--tables_dir", default="tables")
+    parser.add_argument("--output_dir", default="paper/figures")
+    parser.add_argument("--tables_dir", default="paper/tables")
     return parser.parse_args()
 
 

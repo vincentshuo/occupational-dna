@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="416" viewBox="0 0 1040 416">
+<rect width="1040" height="416" fill="#f5f8f7"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
+<text x="30" y="45" fill="#152e39" font-size="30" font-weight="700" text-anchor="start">Which tasks shift the most?</text>
+<text x="1010" y="44" fill="#465e69" font-size="18" font-weight="500" text-anchor="end">2035 BASELINE   /   η = 1</text>
+<text x="30" y="83" fill="#465e69" font-size="18" font-weight="400" text-anchor="start">Occupation</text>
+<text x="583" y="83" fill="#b74124" font-size="18" font-weight="600" text-anchor="end">Lower share</text>
+<text x="627" y="83" fill="#007368" font-size="18" font-weight="600" text-anchor="start">Higher share</text>
+<path d="M30 99H1010" stroke="#cddad8"/>
+<text x="30" y="144" fill="#152e39" font-size="21" font-weight="700" text-anchor="start">Robotics engineering</text>
+<text x="30" y="169" fill="#465e69" font-size="17" font-weight="400" text-anchor="start">17-2199.08</text>
+<text x="597" y="138" fill="#152e39" font-size="20" font-weight="400" text-anchor="end">Debug programs</text>
+<path d="M605 160h-146.94" stroke="#b74124" stroke-width="16"/>
+<text x="450.0622939833777" y="167" fill="#b74124" font-size="20" font-weight="700" text-anchor="end">-1.65</text>
+<text x="613" y="138" fill="#152e39" font-size="20" font-weight="400" text-anchor="start">Supervise staff</text>
+<path d="M605 160h165.31" stroke="#007368" stroke-width="16"/>
+<text x="778.3088611245485" y="167" fill="#007368" font-size="20" font-weight="700" text-anchor="start">+1.86</text>
+<path d="M30 189H1010" stroke="#cddad8"/>
+<text x="30" y="234" fill="#152e39" font-size="21" font-weight="700" text-anchor="start">Repair supervision</text>
+<text x="30" y="259" fill="#465e69" font-size="17" font-weight="400" text-anchor="start">49-1011.00</text>
+<text x="597" y="228" fill="#152e39" font-size="20" font-weight="400" text-anchor="end">Schedule work</text>
+<path d="M605 250h-149.31" stroke="#b74124" stroke-width="16"/>
+<text x="447.6930653286563" y="257" fill="#b74124" font-size="20" font-weight="700" text-anchor="end">-1.68</text>
+<text x="613" y="228" fill="#152e39" font-size="20" font-weight="400" text-anchor="start">Inspect repairs</text>
+<path d="M605 250h137.49" stroke="#007368" stroke-width="16"/>
+<text x="750.4891040829676" y="257" fill="#007368" font-size="20" font-weight="700" text-anchor="start">+1.54</text>
+<path d="M30 279H1010" stroke="#cddad8"/>
+<text x="30" y="324" fill="#152e39" font-size="21" font-weight="700" text-anchor="start">Court reporting</text>
+<text x="30" y="349" fill="#465e69" font-size="17" font-weight="400" text-anchor="start">27-3092.00</text>
+<text x="597" y="318" fill="#152e39" font-size="20" font-weight="400" text-anchor="end">Take shorthand</text>
+<path d="M605 340h-192.98" stroke="#b74124" stroke-width="16"/>
+<text x="404.0153302867569" y="347" fill="#b74124" font-size="20" font-weight="700" text-anchor="end">-2.17</text>
+<text x="613" y="318" fill="#152e39" font-size="20" font-weight="400" text-anchor="start">Verify transcripts</text>
+<path d="M605 340h197.20" stroke="#007368" stroke-width="16"/>
+<text x="810.2031217818621" y="347" fill="#007368" font-size="20" font-weight="700" text-anchor="start">+2.22</text>
+<path d="M605 66V366" stroke="#9cb2b5"/>
+<text x="30" y="397" fill="#465e69" font-size="18" font-weight="400" text-anchor="start">Change from original task weights, in percentage points.</text>
+</g></svg>

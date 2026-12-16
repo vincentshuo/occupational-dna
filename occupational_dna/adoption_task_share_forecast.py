@@ -92,7 +92,7 @@ def load_task_dna(path: Path) -> pd.DataFrame:
 
 
 def validate_schema_with_dictionary(df: pd.DataFrame, path: Path) -> None:
-    dict_path = Path("data_dictionary.md")
+    dict_path = Path("data/data_dictionary.md")
     if not dict_path.exists():
         return
     lines = dict_path.read_text(encoding="utf-8").splitlines()
@@ -718,8 +718,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--anchors", default="data/processed/adoption_anchors.json")
     parser.add_argument("--scenarios", default="data/processed/adoption_scenarios.json")
     parser.add_argument("--output_dir", default="data/processed")
-    parser.add_argument("--figures_dir", default="figures")
-    parser.add_argument("--tables_dir", default="tables")
+    parser.add_argument("--figures_dir", default="paper/figures")
+    parser.add_argument("--tables_dir", default="paper/tables")
     return parser.parse_args()
 
 

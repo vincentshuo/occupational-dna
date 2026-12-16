@@ -556,7 +556,7 @@ def plot_rankflip_and_contribution(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Reallocation metrics and plots.")
-    parser.add_argument("--output_dir", default="figures")
+    parser.add_argument("--output_dir", default="paper/figures")
     parser.add_argument("--processed_dir", default="data/processed")
     return parser.parse_args()
 
