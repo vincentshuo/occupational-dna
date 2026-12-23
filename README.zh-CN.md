@@ -4,7 +4,7 @@
 
 **2026 年美国大学生数学建模竞赛（ICM）** · F 题 · 队号 2621043
 
-[阅读论文（PDF）](paper/occupational-dna.pdf) · [研究方法](docs/methodology.md) · [数据来源](data/README.md) · [复现指南](docs/reproduction.md)
+[阅读论文（中文版 PDF）](paper/occupational-dna.zh-CN.pdf) · [英文原版](paper/occupational-dna.pdf) · [研究方法](docs/methodology.md) · [数据来源](data/README.md) · [复现指南](docs/reproduction.md)
 
 [![论文选页：摘要、职业分布、任务映射与模拟结果。点击阅读完整论文（PDF）。](docs/assets/paper-preview.webp)](paper/occupational-dna.pdf)
 
@@ -51,7 +51,7 @@ uv run occupational-dna reproduce
 
 | 目录 | 内容 |
 |---|---|
-| [paper/](paper) | 原版论文 PDF、LaTeX 源码、参考文献、图表 |
+| [paper/](paper) | 英文原版与中文版论文 PDF、LaTeX 源码、参考文献、图表 |
 | [occupational_dna/](occupational_dna) · [tests/](tests) | 分析代码、命令行入口与回归测试 |
 | [data/](data/README.md) | 原始记录、情景假设与计算结果 |
 | [docs/](docs) | 研究方法、复现指南与首页图表 |
@@ -59,6 +59,6 @@ uv run occupational-dna reproduce
 
 ## 引用与许可
 
-Team 2621043（2026）。[*Reshaping Occupational DNA: Evolution Strategies in the Generative AI Era*](paper/occupational-dna.pdf)。美国大学生数学建模竞赛 ICM，F 题。
+Team 2621043（2026）。[*Reshaping Occupational DNA: Evolution Strategies in the Generative AI Era*](paper/occupational-dna.pdf)（[中文版](paper/occupational-dna.zh-CN.pdf)）。美国大学生数学建模竞赛 ICM，F 题。
 
 代码采用 [MIT 许可证](LICENSE)。第三方数据与文献沿用各自的许可条款，详见[数据来源说明](data/README.md)。

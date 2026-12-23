@@ -58,3 +58,5 @@ latexmk -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 The local build writes `paper/build/main.pdf`. It uses the checked-in figures and leaves the [original paper](../paper/occupational-dna.pdf) untouched.
+
+The [Chinese translation](../paper/occupational-dna.zh-CN.pdf) builds the same way from `main.zh-CN.tex` to `paper/build/main.zh-CN.pdf`. It shares `preamble.tex`, the figures and the bibliography with the English source; its text lives in `paper/sections/zh-CN/`. Two translator's notes mark where it corrects the English text.

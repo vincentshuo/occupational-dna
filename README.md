@@ -51,7 +51,7 @@ The default run checks the extracted tasks against the saved semantic labels, th
 
 | Path | Contents |
 |---|---|
-| [paper/](paper) | Original PDF, LaTeX source, bibliography, figures and tables |
+| [paper/](paper) | Original PDF, [Chinese translation](paper/occupational-dna.zh-CN.pdf), LaTeX source, bibliography, figures and tables |
 | [occupational_dna/](occupational_dna) · [tests/](tests) | Analysis, command-line entry point and regression tests |
 | [data/](data/README.md) | Source records, scenario assumptions and results |
 | [docs/](docs) | Methods, reproduction instructions and README visuals |

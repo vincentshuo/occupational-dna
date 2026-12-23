@@ -1,0 +1,469 @@
+\section{模型构建与实现}
+
+\begin{figure}[t]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    node distance=6mm and 8mm,
+    box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt},
+    sub/.style={box, fill=white},
+    io/.style={box, fill=yellow!15},
+    taskframe/.style={draw, dashed, very thick, rounded corners=2pt, inner sep=7pt},
+    tasktitle/.style={font=\bfseries},
+    arrow/.style={->, thick}
+]
+\node[io, minimum width=26mm, minimum height=10mm] (data) {数据来源};
+\node[io, below=10mm of data, minimum width=26mm, minimum height=10mm] (prep) {数据预处理};
+\draw[arrow] (data) -- (prep);
+
+\node[sub, right=24mm of prep, minimum width=50mm, minimum height=10mm] (t1a) {O*NET 任务 DNA\\（重要性 $\times$ 频率）};
+\node[sub, below=4mm of t1a, minimum width=50mm, minimum height=10mm] (t1b) {候选池构建与\\异质性评分};
+\node[sub, below=4mm of t1b, minimum width=50mm, minimum height=10mm] (t1c) {最大面积三角形\\职业选择};
+\node[sub, below=4mm of t1c, minimum width=50mm, minimum height=10mm] (t1d) {采纳驱动的\\任务份额动态};
+\node[sub, right=10mm of t1b, minimum width=34mm, minimum height=10mm] (t1o1) {入选职业};
+\node[sub, right=10mm of t1d, minimum width=34mm, minimum height=10mm] (t1o2) {任务迁移读数};
+
+\draw[arrow] (t1a) -- (t1b);
+\draw[arrow] (t1b) -- (t1c);
+\draw[arrow] (t1c) -- (t1d);
+\draw[arrow] (t1c.east) -- (t1o1.west);
+\draw[arrow] (t1d.east) -- (t1o2.west);
+
+\node[taskframe, fit=(t1a)(t1b)(t1c)(t1d)(t1o1)(t1o2)] (TASK1) {};
+\node[tasktitle, anchor=south west] at (TASK1.north west) {任务一：任务优先的职业建模};
+\draw[arrow] (prep.east) -- ++(10mm,0) |- (t1a.west);
+
+\node[sub, right=22mm of t1o1, minimum width=54mm, minimum height=10mm] (t2a) {Gen-AI 九维能力量表};
+\node[sub, below=4mm of t2a, minimum width=54mm, minimum height=10mm] (t2b) {替代与互补分类\\（逐维度）};
+\node[sub, below=4mm of t2b, minimum width=54mm, minimum height=10mm] (t2c) {职业层影响聚合};
+\node[sub, below=4mm of t2c, minimum width=54mm, minimum height=10mm] (t2d) {有效归零时间与\\情景读数};
+\node[sub, right=10mm of t2c, minimum width=36mm, minimum height=10mm] (t2o) {影响摘要};
+
+\draw[arrow] (t2a) -- (t2b);
+\draw[arrow] (t2b) -- (t2c);
+\draw[arrow] (t2c) -- (t2d);
+\draw[arrow] (t2c.east) -- (t2o.west);
+
+\node[taskframe, fit=(t2a)(t2b)(t2c)(t2d)(t2o)] (TASK2) {};
+\node[tasktitle, anchor=south west] at (TASK2.north west) {任务二：Gen-AI 影响分解};
+\draw[arrow] (t1o1.east) -- ++(6mm,0) |- (t2a.west);
+\draw[arrow] (t1o2.east) -- ++(6mm,0) |- (t2c.west);
+
+\node[sub, right=24mm of t2o, minimum width=56mm, minimum height=10mm] (t3a) {项目遴选\\（院校引领力与匹配度）};
+\node[sub, below=4mm of t3a, minimum width=56mm, minimum height=10mm] (t3b) {课程文本解析\\（名称 + 描述）};
+\node[sub, below=4mm of t3b, minimum width=56mm, minimum height=10mm] (t3c) {三轴元模型\\就业—人文—AI 重叠 v2};
+\node[sub, below=4mm of t3c, minimum width=56mm, minimum height=10mm] (t3d) {保留／改造／删减\\决策规则};
+\node[sub, below=4mm of t3d, minimum width=56mm, minimum height=10mm] (t3e) {$O$ 口径变体稳健性\\（稳定性与边界）};
+\node[sub, right=10mm of t3d, minimum width=40mm, minimum height=10mm] (t3o1) {课程重设计模板};
+\node[sub, right=10mm of t3e, minimum width=40mm, minimum height=10mm] (t3o2) {政策建议};
+
+\draw[arrow] (t3a) -- (t3b);
+\draw[arrow] (t3b) -- (t3c);
+\draw[arrow] (t3c) -- (t3d);
+\draw[arrow] (t3d) -- (t3e);
+\draw[arrow] (t3d.east) -- (t3o1.west);
+\draw[arrow] (t3e.east) -- (t3o2.west);
+
+\node[taskframe, fit=(t3a)(t3b)(t3c)(t3d)(t3e)(t3o1)(t3o2)] (TASK3) {};
+\node[tasktitle, anchor=south west] at (TASK3.north west) {任务三：课程政策与建议};
+\draw[arrow] (t2o.east) -- ++(6mm,0) |- (t3c.west);
+\draw[arrow] (prep.east) -- ++(10mm,0) |- (t3b.west);
+
+\begin{scope}[on background layer]
+\node[draw, very thick, rounded corners=2pt, inner sep=18pt,
+      fit=(data)(prep)(TASK1)(TASK2)(TASK3)] (OUTER) {};
+\end{scope}
+\end{tikzpicture}
+}
+\caption{建模流程总体结构（任务一至三）}
+\label{fig:overall_structure}
+\end{figure}
+
+\subsection{三大领域的职业选择}
+我们不把职业选择当作假设，而是将其建模为优化问题：以三个职业之间的异质性为目标函数，力求使模型具有最大的解释效力；以“数据完备”和“政策相关”为约束，从而保证后续模型建立在可复现、数据驱动的框架之上。
+
+\subsubsection{基于 O*NET 的职业特征参数}
+首先，我们需要沿三个特征维度为职业定位，以建立它们之间的机制对比；赛题指定的三个领域天然具备这一条件。我们将三个职业的特征参数记为 $\textit{digit}(x)$、$\textit{physical}(x)$ 与 $\textit{iprisk}(x)$，并在这三个维度上为美国全部职业打分。为避免主观赋值，我们采用美国劳工部维护的 \textbf{O*NET} 职业数据库~\cite{onet2025database}作为统一数据源。O*NET 基于专家调查与从业者反馈，为每个职业提供大量\emph{数值量表描述符}，多数指标天然以 $0$ 至 $100$ 的实数给出，适合直接用于定量建模。
+
+我们并不试图为每个维度找到“唯一正确”的指标。对每条特征轴，我们选取语义上直接对应且可下载的 O*NET 描述符~\cite{onet2025database}作为该轴的代理变量，并直接剔除描述符字段缺失的职业。基于上述约束，我们识别出三个主导维度：
+\begin{itemize}
+    \item \textbf{数字化程度 $digit(x)$}：核心任务能够以数字方式表示、自动化或增强的程度；
+    \item \textbf{体力锚定度 $physical(x)$}：任务执行对现场身体在场或与环境进行手工交互的依赖程度；
+    \item \textbf{知识产权与署名风险 $iprisk(x)$}：价值创造对作者身份、原创性与所有权的敏感程度。
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{三维特征轴与 O*NET 描述符的对应关系}
+\label{tab:onet_descriptor_mapping}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+\textbf{特征轴} & \textbf{客观度量方式} & \textbf{O*NET 描述符} \\
+\midrule
+$digit(x)$\newline 数字化程度 & 工作活动对计算机／电子媒介的依赖 & Working with Computers~\cite{onetWorkingWithComputers};\newline E-Mail~\cite{onetEmail} \\
+\addlinespace
+$physical(x)$\newline 体力锚定度 & 手工操作与身体姿态要求 & Using Hands to Handle Objects~\cite{onetUsingHands};\newline Kneeling/Crouching~\cite{onetKneeling} \\
+\addlinespace
+$iprisk(x)$\newline 知识产权／署名风险 & 产出是否以原创表达或创意贡献为中心 & Originality~\cite{onetOriginality};\newline Thinking Creatively~\cite{onetThinkingCreatively} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+为便于复现与审计，六个描述符的访问链接与描述符 ID 列于附录表~\ref{tab:onet_descriptor_urls}。
+
+在此基础上，我们筛选出六个描述符字段齐备的全部职业。对每个职业 $x$，记 $v_m(x)$ 为其在 O*NET 描述符 $m$ 下的原始得分（$0$--$100$），并在全部职业集合上做最小—最大归一化：
+\begin{equation}
+    z_m(x)=\frac{v_m(x)-\min_{y}v_m(y)}{\max_{y}v_m(y)-\min_{y}v_m(y)} \in [0,1],
+\end{equation}
+其中 $y$ 遍历全部职业。记特征轴 $k \in \{digit, physical, iprisk\}$ 的描述符集合为 $D_k$（见表~\ref{tab:onet_descriptor_mapping}），对同一特征轴下的多个描述符取等权平均：
+\begin{equation}
+    \textit{feature}_k(x) = \frac{1}{|D_k|} \sum_{m \in D_k} z_m(x).
+\end{equation}
+由此得到 $\textit{digit}(x)$、$\textit{physical}(x)$ 与 $\textit{iprisk}(x)$ 的数值。
+
+每个候选职业 $x$ 表示为一个归一化的三维特征向量，即三维散点图中的一个数据点：
+\begin{equation}
+    f(x)=\big(digit(x),\,physical(x),\,iprisk(x)\big)\in[0,1]^3.
+\end{equation}
+为在合格职业中选出异质性（多样性）最大的三个职业，我们从几何角度处理：在三维坐标系中寻找张成最大三角形的三个数据点。按标准面积公式：
+\begin{equation}
+Area3D(x_S, x_T, x_A) = \frac{1}{2} \left\lVert \big(f(x_T) - f(x_S)\big) \times \big(f(x_A) - f(x_S)\big) \right\rVert_{2},
+\label{eq:area3d}
+\end{equation}
+其中 $x_S \in \text{STEM}$，$x_T \in \text{Trade}$，$x_A \in \text{Arts}$。
+
+随后用 Python 进行可视化（图~\ref{fig:heterogeneity3d} 与图~\ref{fig:heterogeneity2d}）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figures/fig_heterogeneity_3d_all_points_strict_tight.pdf}
+\vspace{-0.5em}
+\caption{全部职业的三维异质性点云与最优三角面（基于归一化的 O*NET 描述符）}
+\label{fig:heterogeneity3d}
+\end{figure}
+
+我们先在完整点云上求解无约束的最大面积三角形，但结果包含一个不属于三大领域官方分类的职业。因此，我们在可行域中加入约束：入选职业必须属于 O*NET 维护的目标领域。约束下的最优三点为 STEM（机器人工程师）、技工（机械、安装与维修人员的一线主管）与艺术／传媒（法庭速记员与实时字幕员），其张成三角形的面积为 $0.262221$。
+
+图~\ref{fig:heterogeneity3d} 的三维散点图直观展示了最终优化结果。为说明职业两两之间的异质性，我们在图~\ref{fig:heterogeneity2d} 中进一步绘出该“职业三角形”的二维投影。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_heterogeneity_2d_projections_all_points_strict.pdf}
+\caption{职业异质性空间的二维投影及最优三点标注（二维面积公式见附录~\ref{appendix:area2d_formula}）}
+\label{fig:heterogeneity2d}
+\end{figure}
+
+分析二维投影可见：机器人工程师的数字化程度略低于法庭速记员与实时字幕员，位于高体力／高知识产权风险区域；一线主管位于低体力／中等知识产权风险区域；法庭速记员与实时字幕员位于中等体力／低知识产权风险区域。三个职业在任意二维组合下都保持显著区分，这支持将其作为各领域代表。（O*NET-SOC 代码：STEM 17-2199.08；技工 49-1011.00；艺术 27-3092.00~\cite{onet2019structure}。）
+
+\subsection{职业演化模型构建}
+
+赛题的第二项核心要求是为三个入选职业构建\emph{数据驱动}的未来演化模型，强调结合“当前轨迹”与相关驱动因素。从第一性原理出发，职业由其任务构成（DNA）定义；因此在 Gen-AI 影响下，其未来的任务 DNA 必然发生结构性“突变”。于是，预测该职业的未来岗位需求在逻辑上是有问题的——届时的职业已不再是今天的职业。
+
+因此，我们不直接预测职业的未来岗位需求，而是从更根本的角度切入，研究在当前 Gen-AI 发展轨迹下职业任务 DNA 的结构变化。图~\ref{fig:task_redefinition} 示意了职业演化过程。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=3.2cm,
+  box/.style={draw=gray!70, rounded corners=2pt, minimum width=3.4cm, minimum height=1.0cm, align=center},
+  mid/.style={draw=gray!70, rounded corners=2pt, minimum width=3.4cm, minimum height=1.0cm, align=center, fill=gray!5},
+  arrow/.style={-Latex, line width=0.8pt, color=gray!80}
+]
+  \node[box] (jobA) {职业 A\\（原有结构）};
+  \node[mid, right=of jobA] (mutation) {结构突变};
+  \node[box, right=of mutation] (jobB) {职业 B\\（重新定义）};
+
+  \draw[arrow] (jobA) -- node[above=0.15cm, align=center, font=\small, text=gray!80] {Gen-AI 冲击} (mutation);
+  \draw[arrow] (mutation) -- node[above=0.15cm, align=center, font=\small, text=gray!80] {职业重新定义} (jobB);
+
+  \coordinate (progressLeft) at ($(jobA.south west)+(0,-0.8)$);
+  \coordinate (progressRight) at ($(jobB.south east)+(0,-0.8)$);
+  \coordinate (progressMid) at ($(progressLeft)!0.5!(progressRight)$);
+  \draw[arrow] (progressLeft) -- ($(progressMid)+(-1.0,0)$);
+  \draw[arrow] ($(progressMid)+(1.0,0)$) -- (progressRight);
+  \node[font=\small, text=gray!80] at (progressMid) {发展趋势};
+\end{tikzpicture}
+\caption{从任务结构重排到职业重新定义的推演路径}
+\label{fig:task_redefinition}
+\end{figure}
+
+\subsubsection{任务层动态预测模型}
+
+由于官方原始任务描述条目过多，需要先行筛选。我们构造任务 DNA 的任务权重 $w_{ij}$，结合权威数据源，在任务（而非职业）层面计算替代／增强强度 $(s_{ij},c_{ij})$，得到该职业的任务层净冲击
+\begin{equation}
+    \mu_{ij}^{task}=c_{ij}-s_{ij},
+\end{equation}
+并将“当前轨迹”定义为社会的 AI 采纳率 $A(t)\in[0,1]$，由它驱动任务需求随时间演化。
+
+下面构建任务层预测的数学模型。
+
+对职业 $i$，我们选取其\textbf{前 $N$ 项核心任务}作为任务 DNA（任务索引 $j = 1, \ldots, 20$）。每项任务 $j$ 取自 O*NET 中该职业的任务描述 $Task_j$~\cite{onet2025database}。数据库为每个职业的任务构成提供重要性与频率评分，据此定义两个描述符：\textbf{任务重要性} $IM_j$（范围 0--100）与\textbf{任务频率} $FR_j$（范围 0--100，或等价的频率量表）。
+
+任务权重定义为重要性与频率乘积的归一化值。记未归一化权重为
+\begin{equation}
+    \tilde{w}_j = IM_j \cdot FR_j,
+\end{equation}
+归一化后
+\begin{equation}
+    w_{ij} = \frac{\tilde{w}_j}{\sum_{k=1}^{20} \tilde{w}_k}, \quad \sum_{j=1}^{20} w_j = 1.
+\label{eq:task_weight_norm}
+\end{equation}
+
+依据式~\eqref{eq:task_weight_norm}，我们用 Python 计算各职业的任务权重（若所选 SOC 代码缺少任务频率量表 $FR_j$，则仅用重要性，即 $\tilde{w}_j = IM_j$），然后为三个职业选取权重最高的任务（至多 20 项）并可视化。分布结果见图~\ref{fig:task_dna_imfr_triptych}，任务文本图例说明见附录~\ref{app:task_dna_figures}。
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/task_dna_17-2199.08_weights.pdf}\\
+    \small (a) 17-2199.08 机器人工程师
+\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/task_dna_49-1011.00_weights.pdf}\\
+    \small (b) 49-1011.00 一线主管
+\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/task_dna_27-3092.00_weights.pdf}\\
+    \small (c) 27-3092.00 法庭速记员
+\end{minipage}
+\caption{三个职业的任务 DNA 权重分布（IM--FR 散点图），点面积与 $w_j$ 成正比。字母图例见附录~\ref{app:task_dna_figures}。}
+\label{fig:task_dna_imfr_triptych}
+\end{figure}
+
+综合三类职业的任务 DNA，可作如下解读：\textbf{机器人工程师}的职业价值主要由少数高权重技术任务驱动；\textbf{机械／安装／维修一线主管}的点位更分散、中等权重任务占比更高，反映管理、协调与现场判断任务并存，结构变化由多项任务共同贡献；\textbf{法庭速记与字幕}则高度依赖少数核心语言处理任务。
+
+得到三个职业的核心任务后，需要将其映射到当前 Gen-AI 能力，以研究每项任务受到的冲击强度。为此，我们同样需要对当前 Gen-AI 能力进行解剖，划分为若干能力维度。划分依据主要有三点：
+
+\begin{itemize}
+    \item 覆盖主要工作活动类型：从技术问题求解到语言处理，涵盖职业任务的主要类别；
+    \item 可量化、可审计：每个维度都有对应的权威基准测试，避免主观评价；
+    \item 匹配当前三个职业的任务构成：每条任务 DNA 都能借助公开的 AI 测试分数加以衡量。
+\end{itemize}
+
+为避免主观的连续打分，我们为能力分段（$M_k$）构造统一的离散能力量表：
+\begin{itemize}[label={},leftmargin=*]
+    \item[] 高（$\ge 0.85$）\quad
+    较高（$0.70$--$0.85$）\quad
+    中等（$0.50$--$0.70$）\quad
+    低（$0.30$--$0.50$）\quad
+    极低（$<0.30$）
+\end{itemize}
+并在各区间内取归一化代表得分 $M_k$（具体映射见表~\ref{tab:genai_scale}）。
+
+我们同时引入\textbf{方向系数} $\rho_k$，刻画“替代／互补／平衡”的偏向强度：$\rho_k<0$ 表示偏替代（AI 可独立完成交付物）；$\rho_k>0$ 表示偏互补（AI 提供建议与辅助，人必须在环）；$\rho_k=0$ 表示平衡（两者都强，净效应不确定）。$\rho_k = c_k - s_k$ 代表 Gen-AI 对该维度冲击的方向：正值为互补（人的效率提升使需求增加），负值为替代（自动化使需求减少）。
+
+最终结果汇总于表~\ref{tab:genai_scale}。
+\begin{table}[H]
+\centering
+\caption{Gen-AI 九维能力映射汇总}
+\label{tab:genai_scale}
+\small
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\extrarowheight}{2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.2cm} p{5.8cm} p{1.0cm} p{2.2cm} p{1.0cm} p{0.9cm} p{0.9cm}}
+\toprule
+\textbf{维度（编号）} & \textbf{代表性指标（来源与分数）} & \textbf{$M_k$} & \textbf{能力等级（阈值规则）} & \textbf{$\rho_k$} & \textbf{$s_k$} & \textbf{$c_k$} \\
+\midrule
+D1 工程与技术问题求解 &
+MMLU 86.4\%；ARC 96.3\%（GPT-4 报告~\citep{openai2023gpt4}） &
+0.90 & 高（$\ge 0.85$） & $+0.35$ & 0.50 & 0.85 \\
+D2 数据分析与评估 &
+GSM8K 92.0\%；DROP 80.9（GPT-4 报告~\citep{openai2023gpt4}） &
+0.80 & 较高（$0.70$--$0.85$） & $+0.20$ & 0.30 & 0.50 \\
+D3 算法编程与自动化 &
+HumanEval 67.0\%；SWE-bench 修复率 20\%~\citep{openaicodex2021,swebench2024} &
+0.67 & 中等（$0.50$--$0.70$） & $-0.20$ & 0.90 & 0.70 \\
+D4 现场感知与实体操作 &
+AutoGPT 实体环境任务 24\%；视觉识别 $\approx 85\%+$~\citep{autogpt2023,imagenet2009} &
+0.25 & 极低（$<0.30$） & $+0.40$ & 0.10 & 0.50 \\
+D5 规划与流程调度 &
+AutoGPT 自主任务完成率 $\sim 65\%$；工具调用成功率 $\sim 80\%$~\citep{autogpt2023} &
+0.65 & 中等（$0.50$--$0.70$） & $-0.10$ & 0.60 & 0.50 \\
+D6 协作、沟通与培训 &
+人类偏好：GPT-4 胜率 70.2\%~\citep{openai2023gpt4} &
+0.70 & 较高（$0.70$--$0.85$） & $+0.45$ & 0.30 & 0.75 \\
+D7 监督、管理与质量控制 &
+HellaSwag 95.3\%~\citep{openai2023gpt4} &
+0.80 & 较高（$0.70$--$0.85$） & 0.00 & 0.68 & 0.68 \\
+D8 语言理解与文本生成 &
+Whisper WER $\approx 0.011$；GPT-4 文本偏好胜率 70\%~\citep{whisper2022,openai2023gpt4} &
+0.95 & 高（$\ge 0.85$） & $-0.40$ & 0.90 & 0.50 \\
+D9 信息管理与检索 &
+DocVQA 99.16\%；Text-to-SQL $>80\%$~\citep{docvqa2017,spider2018} &
+0.90 & 高（$\ge 0.85$） & 0.00 & 0.30 & 0.30 \\
+\bottomrule
+\multicolumn{7}{@{}p{\dimexpr\textwidth}@{}}{\rule{0pt}{2.2ex}\footnotesize\textit{注：}D9 的 DocVQA 99.16\% 可视为文档问答场景下的上界证据，并不等同于所有检索情境与数据库规模下的通用能力。D4/D5 以 AutoGPT 端到端完成率与工具调用成功率作为下界证据，避免高估“现场操作／流程调度”的自动化潜力。译注：英文原稿将 D4 的能力等级标为“低（0.30--0.50）”，与其 $M_k=0.25$ 及上述阈值规则不符，此处按规则更正为“极低”。} \\
+\end{tabular}}
+\end{table}
+
+上表仅给出 Gen-AI 的九个维度；图~\ref{fig:genai_taskdna_chord_robotics} 更直观地展示各维度到职业任务构成的映射。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.69\textwidth]{figures/fig_genai_taskdna_chord_17-2199.08.pdf}
+\vspace{-0.5em}
+\caption{Gen-AI 能力 $\rightarrow$ 任务 DNA 映射弦图（机器人工程师，17-2199.08）}
+\label{fig:genai_taskdna_chord_robotics}
+\end{figure}
+
+总体而言，Gen-AI 在语言与编码维度表现出高能力并呈现替代趋势；在涉及实体操作与管理的维度上仍主要充当辅助工具，与人类技能形成互补。
+
+基于上表的 $s,c$ 数据，我们进一步绘制 \textbf{$s,c$ 分档分布图}，以\emph{揭示 Gen-AI 对职业的潜在冲击模式}：若多数任务落在高 $s$ 低 $c$ 区域，该职业面临较高的自动化替代风险；反之，若多数任务落在低 $s$ 高 $c$ 区域，Gen-AI 更可能增强而非替代人的工作。
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/task_dna_17-2199.08_authoritative_sc_distribution.pdf}\\
+    \small (a) 17-2199.08 机器人工程师
+\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/task_dna_49-1011.00_authoritative_sc_distribution.pdf}\\
+    \small (b) 49-1011.00 一线主管
+\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/task_dna_27-3092.00_authoritative_sc_distribution.pdf}\\
+    \small (c) 27-3092.00 法庭速记员
+\end{minipage}
+\caption{三个职业的权威 $s,c$ 分档分布对比}
+\label{fig:task_dna_sc_triptych}
+\end{figure}
+
+结合图~\ref{fig:task_dna_sc_triptych}，我们从 $(s_{ij},c_{ij})$ 的结构分布解释三类职业的冲击机制，并与预测阶段结果相互印证。\textbf{机器人工程师}的重心在右侧两根高 $s$、高 $c$ 柱上，表明 Gen-AI 带来可观的净冲击，需要更大的结构调整来适应。\textbf{机械／安装／维修一线主管}最右侧的柱几乎为零，更多任务均匀分布在中等高度的柱上，反映任务多样、对总体结构变化的贡献相对均衡。\textbf{法庭速记员与字幕员}的特征非常鲜明：最右端只有一根高 $s$ 柱，对应的 $c$ 柱为零，印证其对少数核心任务的高度依赖。
+
+获得 $(s_{ij},c_{ij})$ 后即可计算 $\mu^{task}_{ij}$。$\mu^{task}_{ij}>0$ 表示 Gen-AI 更可能增强该任务（提升产出、质量或速度），$\mu^{task}_{ij}<0$ 表示该任务更可能被替代或显著压缩。三个职业中净冲击为负（$\mu^{task}_{ij}<0$）的任务权重与典型任务汇总于表~\ref{tab:task_sc_negative_impact}。
+
+\begin{table}[H]
+\centering
+\caption{三个职业的负净冲击任务（$\mu^{task}_{ij}<0$）汇总}
+\label{tab:task_sc_negative_impact}
+\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.2cm} c c >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+\textbf{SOC} & \textbf{职业} & \textbf{数量} & $\boldsymbol{\sum w_{ij}}$ & \textbf{典型任务（编号、$\mu$、维度）} \\
+\midrule
+17-2199.08 & 机器人工程师 & 8 & 0.400 & 16521/16516/21057/16528 等，$\mu{=}{-}0.20$，D3 \\
+49-1011.00 & 一线主管（机械维修） & 1 & 0.059 & 2912，$\mu{=}{-}0.20$，D5 \\
+27-3092.00 & 法庭速记员与字幕员 & 5 & 0.413 & 8653/21183/8663/8656/8657，$\mu{=}{-}0.40$，D8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{机器人工程师}：负净冲击任务累计权重 0.400，8 项任务全部落在 D3（算法编程与自动化），$\mu=-0.20$。这意味着约 40\% 的核心任务面临自动化压力，但净冲击幅度相对温和（$s=0.90,c=0.70$），表现为编码类任务“高替代、但增强仍然可观”——两股强效应基本相抵。
+    \item \textbf{一线主管}：仅 1 项任务（排程与调度，task\_id=2912）净冲击为负，权重仅 0.059，落在 D5（规划与流程调度），$\mu=-0.20$。该职业的核心任务大多位于监督、培训与协调维度（D6/D7），与人类技能互补，整体替代风险最低。
+    \item \textbf{法庭速记员与字幕员}：负净冲击任务累计权重高达 0.413，5 项任务集中于 D8（语言理解与文本生成），$\mu=-0.40$，远超另外两个职业。这表明该职业的核心任务（速记、转录、校对）高度集中于语言自动化维度，Gen-AI 替代效应最强，预期在后续动态演化中更早出现“任务份额跌破阈值”的时点。
+\end{itemize}
+
+据此，我们识别各职业的关键驱动因素：
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.4em]
+    \item \textbf{机器人工程师}：AI 代码生成工具（GitHub Copilot）作用于 D3 维度，带来 40\% 任务权重的负向冲击；生成式 AI 驱动的仿真平台（NVIDIA Isaac~\cite{nvidia_isaac_2024}）加速测试自动化，同时提升系统级设计效率；大语言模型与机器人控制的融合为跨模态任务开辟新的增强空间。
+    \item \textbf{一线主管}：预测性维护 AI（IBM Maximo、SAP）影响 D5/D7 维度~\cite{mckinsey_maintenance_2023}；AR/AI 诊断工具提升效率，但核心价值依赖现场判断（D4）与协调（D6），呈互补效应；自动排程是唯一的负向冲击类别（$\mu=-0.20$）。
+    \item \textbf{法庭速记员}：高精度语音识别系统（Whisper，WER $<1\%$~\cite{whisper2022}）直接冲击核心转录任务，是首要替代驱动因素；AI 字幕服务（Zoom、YouTube）压缩市场需求；生成式 AI 法律工具（Harvey AI、CoCounsel）自动化辅助性任务~\cite{ncra_trends_2024}。
+\end{itemize}
+
+\subsubsection{“发展轨迹”与“任务需求”的耦合}
+
+赛题要求“在给定 Gen-AI 当前轨迹与预期影响的条件下”进行分析。我们将“当前轨迹”定义为外生采纳路径 $A(t)\in[0,1]$，表示时刻 $t$ 的 Gen-AI 采纳率；并将 0 视为当前时点，即该区间覆盖从现在到未来。为使这条外生轨迹的量级与现实一致，我们参考组织层面 AI 采纳调查与行业预测给出的趋势边界和情景上界~\cite{mckinsey2024stateai,mckinsey2025stateai,gartner2023genai}。
+
+考虑到模型的适用性与准确性，我们不对任何未来时点做定量预测，而是从更根本的角度考察未来任务相对份额的变化，并引入若干指标来判定“任务的本质已经改变”。
+
+\paragraph{（指标一）结构变化贡献率}
+首先定义未归一化任务权重
+\begin{equation}
+    q_{ij}(t)=w_{ij}\Big[(1-A(t))+A(t)\exp\big(\eta\,\mu^{task}_{ij}\big)\Big],
+\end{equation}
+其中 $\eta>0$ 为冲击强度缩放系数（无量纲），刻画“AI 采纳率带来的任务结构重排幅度”，其影响在敏感性分析中报告。
+
+直观地说，$A(t)=0$ 时只剩 $w_{ij}$，任务权重与现状一致；随着 $A(t)$ 增大，由于右侧部分施加了与 $\mu^{task}_{ij}$ 单调一致的乘性变换（保证权重为正），任务层净冲击 $\mu^{task}_{ij}$ 逐步释放，任务需求结构随之重排。
+
+对 $q_{ij}(t)$ 归一化得到任务相对份额：
+\begin{equation}
+    p_{ij}(t)=\frac{q_{ij}(t)}{\sum_{k=1}^{J_i} q_{ik}(t)}.
+\end{equation}
+
+当 $A(t)$ 上升时，若 $\mu^{task}_{ij}<0$，则 $q_{ij}(t)$ 相对收缩、$p_{ij}(t)$ 下降；反之若 $\mu^{task}_{ij}>0$，该任务份额上升。
+
+任务 $j$ 相对基线权重的结构变化贡献，以及职业 $i$ 的总重配置量定义为\footnote{译注：英文原稿此式写作 $r_{ij}(t_0,t_1)=\left|\Delta p_{ij}(t_0,t_1)\right|=p_{ij}(t_1)-p_{ij}(t_0)$，等式自身不成立，且未定义下文使用的重配置量 $R$。此处按实际计算方式给出，可复现第~\ref{subsubsec:future}~节报告的全部 $R$ 值。}
+\begin{equation}
+\label{eq:delta_p}
+r_{ij}(t)=\tfrac{1}{2}\left|p_{ij}(t)-w_{ij}\right|,
+\qquad
+R_i(t)=\sum_{j} r_{ij}(t).
+\end{equation}
+
+按 $r_{ij}$ 降序排列即可识别对结构变化贡献最大的任务（主要贡献者）。
+
+\paragraph{（指标二）Top-$m$ 更替率}
+将职业的核心任务集定义为按 $p_{ij}(t)$ 降序排列的前 $m$ 项任务，记为 $\mathrm{Top}_m(p_i(t))$。更替率度量核心任务集的变化程度：
+\begin{equation}
+\label{eq:turnover}
+J_i(t_0,t_1;m)=1-\frac{\left|\mathrm{Top}_m(p_i(t_0))\cap \mathrm{Top}_m(p_i(t_1))\right|}{m}.
+\end{equation}
+$J_i=0$ 时核心任务集完全不变；$J_i=1$ 时核心任务集被完全替换。
+
+\paragraph{（指标三）排名逆序与归一化逆序强度}
+记 $\mathrm{rank}_i(j,t)$ 为任务 $j$ 在职业 $i$ 中按 $p_{ij}(t)$ 降序的排名（1 为最高），定义逆序对数为
+\begin{equation}
+\label{eq:inversion_count}
+I_i(t_0,t_1)=\#\{(a,b):\ \mathrm{rank}_i(a,t_0)<\mathrm{rank}_i(b,t_0)\ \wedge\ \mathrm{rank}_i(a,t_1)>\mathrm{rank}_i(b,t_1)\}.
+\end{equation}
+该指标统计“$t_0$ 时 $a$ 排在 $b$ 之前、$t_1$ 时却落到 $b$ 之后”的任务对数量。为便于跨职业比较，做归一化：
+\begin{equation}
+\label{eq:normalized_inversion}
+\widetilde I_i(t_0,t_1)=\frac{2I_i(t_0,t_1)}{N_i(N_i-1)}\in[0,1],
+\end{equation}
+其中 $N_i$ 为职业 $i$ 的任务总数。$\widetilde I_i$ 即归一化的 Kendall $\tau$ 距离~\cite{kendall1938rank}，反映任务相对重要性的结构变化程度。上述指标构成“职业已被重新定义”的主要判据：
+\begin{equation}
+\label{eq:redefinition_trigger}
+\text{结构重新定义} \Longleftrightarrow \widetilde I_i(t_0,t_1) \ge \theta_{I} \quad \text{或} \quad J_i(t_0,t_1;m) \ge \theta_{J},
+\end{equation}
+其中 $\theta_{I}\in(0,1)$ 为逆序强度阈值（如 $\theta_{I}=0.15$），$\theta_{J}\in(0,1)$ 为更替率阈值（如 $\theta_{J}=0.40$），$m$ 为核心任务数（如 $m=5$）。阈值 $\theta_{I}$ 与 $\theta_{J}$ 并非固定常数；我们在多组阈值设定下计算结果，并呈现最优结果。
+
+基于上述三项指标，可构造两类核心可视化：\textbf{排名逆序图}（图~\ref{fig:rank_flip_stem} 左）与\textbf{贡献分解柱状图}（图~\ref{fig:rank_flip_stem} 右）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_STEM_rankflip_contribution_v2.pdf}
+\caption{左：STEM 职业的排名逆序。连线两端分别为 $\mathrm{rank}_i(j,t_0)$ 与 $\mathrm{rank}_i(j,t_1)$，逆序幅度越大，结构重排越显著。右：STEM 职业结构变化的主要贡献任务分解。任务按 $r_{ij}$ 降序排列，并给出对总份额变化的累计贡献，揭示结构重排的主要驱动任务。}
+\label{fig:rank_flip_stem}
+\end{figure}
+
+正文仅展示机器人工程师的可视化；另外两个职业采用相同建模方法得到数据结果，详细分析见第~\ref{subsubsec:future}~节。
+
+\subsubsection{三个入选职业的未来探析}
+\label{subsubsec:future}
+
+基于任务预测模型、Gen-AI 能力映射（表~\ref{tab:genai_scale}）与上述结构变化指标，下面综合分析结果，探讨各职业在 Gen-AI 采纳路径下的未来走向。
+
+\paragraph{机器人工程师（17-2199.08）：均衡偏增强}
+分析表明，机器人工程师呈现均衡但偏向增强的冲击画像。图~\ref{fig:task_dna_sc_triptych}a 显示互补分数 $c$ 集中于中高档位，同时约 40\% 的任务权重落在负净冲击区域，主要集中于 D3（算法编程与自动化），$\mu = -0.20$。不过，这部分替代压力被工程问题求解（D1）与数据分析（D2）上的强增强效应所抵消。这种“此消彼长”的对称模式表明：Gen-AI 并非简单地“消灭”某类任务，而是触发职业内部的任务权重再平衡。
+
+在基准情景（$\eta = 1.0$）下，重配置量从 $R(t_0) = 0.086$ 增至 $R(t_{\text{end}}) = 0.121$，即当采纳率在 $A = 0.95$ 处饱和时，累计结构转型约 12\%。Top-5 更替率稳定在 $J_5 = 0.40$，即最重要的五项任务中有两项被原先的次要任务取代。如图~\ref{fig:rank_flip_stem} 所示，排名逆序模式显示常规编码与文档任务的相对份额下降，而系统级集成、软硬件协同设计与跨职能协作任务上升。
+
+我们的结论是：未来的机器人工程师将主要负责编排 AI 辅助开发流程、验证机器生成的方案，并专注于需要物理世界判断与创造性问题求解的任务——这些是当前 Gen-AI 无法复制的能力。
+
+\paragraph{机械、安装与维修人员的一线主管（49-1011.00）：结构稳定、工具增强}
+该职业是三者中替代风险最低的。其 $(s,c)$ 分布（图~\ref{fig:task_dna_sc_triptych}b）明显分散，没有任何单一维度主导冲击画像。只有一项任务（排程与调度，task\_id = 2912）净冲击为负，仅占总任务权重的 0.059。主导维度——D4（现场感知与实体操作）、D6（协作与培训）与 D7（监督与质量控制）——的 $\rho_k$ 均为正值或中性，表明 Gen-AI 起互补而非替代作用。
+
+在基准情景（$\eta = 1.0$）下，重配置量从 $R(t_0) = 0.061$ 温和增至 $R(t_{\text{end}}) = 0.086$，是三个职业中结构变化最小的。然而其 Top-5 更替率达到 $J_5 = 0.80$，乍看自相矛盾。这一高更替率反映了主管岗位扁平的权重分布：众多重要性相近的任务竞争前五位置，即使总体重配置有限，排名也对微小扰动敏感。
+
+未来的一线主管将保持结构稳定、运作增强。Gen-AI 工具会提升诊断能力、简化排程流程、改进培训交付，但核心价值——在不可预测的实体环境中实时判断、人际协调与亲手排障——仍牢牢锚定于人。该职业体现的是“AI 作为副驾驶”的范式，而非转型或替代。
+
+\paragraph{法庭速记员与实时字幕员（27-3092.00）：替代主导的颠覆}
+法庭速记员面临三个职业中最严峻的替代压力。其 $(s,c)$ 分布（图~\ref{fig:task_dna_sc_triptych}c）显示高权重任务明显集中于 D8（语言理解与文本生成），$s = 0.90$、$c = 0.50$ 产生强负净冲击 $\mu = -0.40$。负向冲击任务的累计权重达 $\sum_{j:\mu_{ij}<0} w_{ij} = 0.413$，为三者最高。
+
+在基准情景（$\eta = 1.0$）下，重配置量从 $R(t_0) = 0.060$ 增至 $R(t_{\text{end}}) = 0.092$。绝对幅度看似温和，但变化方向毫不含糊：核心转录与起草任务份额快速下降，质量核验、法律语境解读与认证任务的相对重要性上升。$J_5 = 0.60$ 的 Top-5 更替率证实任务层级发生了实质重组。
+
+未来的法庭速记员将经历根本性的角色重新定义。随着语音识别与生成式 AI 转录工具在受控声学环境中达到接近人类的准确度，该职业将从速记生产转向质量保证与法律认证。从业者会越来越多地担任专家核验者：在对抗性的法律环境中确保转录准确、解释领域专门术语、维护官方记录的保管链。未能掌握法律科技、质量管理或专业领域等互补技能的人，将面临显著的替代风险。
+
+\input{sections/zh-CN/task3_program_recommendations}

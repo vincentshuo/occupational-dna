@@ -1,0 +1,163 @@
+\subsection{培养项目与 Gen-AI 融合策略}
+\label{subsec:task3_programs}
+
+基于前述职业选择与任务层 Gen-AI 影响分析，我们为三个职业各推荐一个代表性培养项目。遴选遵循三项标准：\textbf{院校在相关行业是否具有突出的引领力}、\textbf{课程是否与行业需求高度吻合}、\textbf{院校是否已具备 Gen-AI 相关资源}。具体选择与理由见附录表~\ref{tab:programs_genai_rationale}。
+
+对\textbf{机器人工程师}，我们推荐卡内基梅隆大学机器人研究所的 MRSD 项目，它具备行业引领力且已建有 Gen-AI 相关课程资源。对\textbf{机械维修一线主管}，Universal Technical Institute（UTI）展现出快速响应行业技术转型的能力，并已将 AI 诊断纳入其教学叙事。对\textbf{法庭速记员}，Generations College 作为美国首个法庭速记项目的历史传承者，其实时速记（Realtime）训练体系与 Gen-AI 时代的编辑工具相互补充。
+
+\subsubsection{元模型：就业—人文—AI 重叠}
+\label{subsubsec:three_axis_metamodel}
+
+确定推荐项目后，我们构建\textbf{课程层评估框架}，指导各项目内部的课程改革。模型的核心思想是：沿\emph{就业贡献}、\emph{人文价值}与 \emph{AI 重叠}三个正交维度评估每门课程，从而给出三种方向性选择：“保留／改造／删减”。就业轴侧重劳动力市场需求；人文轴主要由主观设定；AI 重叠轴只关注课程内容与 Gen-AI 能力维度的关联。
+
+设培养项目含 $M$ 门课程，课程索引 $m=1,\ldots,M$，课程文本描述为 $t_m$（课程名称与描述）。目标职业集合记为 $O$，其中职业 $o\in O$ 对应 O*NET 任务数据库。定义：
+\begin{itemize}
+    \item $w_o$：职业 $o$ 的劳动力市场需求权重（无数据时取均匀分布）；
+    \item $v_{o,j}$：任务 $j$ 在职业 $o$ 中的显著性权重，由 O*NET 重要性$\times$频率归一化得到，即问题二中已实现的方法；
+    \item $s_{m,o,j}=\mathrm{sim}(t_m,\mathrm{task}_{o,j})$：课程 $m$ 对任务 $(o,j)$ 的语义覆盖度（基于文本相似度）；
+    \item $b_k$：人文维度锚文本，$k\in\{\mathrm{civic,agency,wellbeing,lifelong}\}$；
+    \item $k=1,\ldots,9$：前述 Gen-AI 九维能力维度索引；
+    \item $w_{m,k}\in[0,1]$：课程 $m$ 在维度 $k$ 上的归一化能力足迹，$\sum_{k=1}^9 w_{m,k}=1$（从课程名称与描述中提取）；
+    \item $(M_k,s_k,c_k,\rho_k)$：九维能力量表参数，其中 $\rho_k=c_k-s_k$。
+\end{itemize}
+
+\paragraph{（轴一）就业贡献}
+就业轴的核心问题是：课程对学生进入目标职业集合 $O$ 的\emph{边际贡献}有多大？我们用“按职业需求加权的任务覆盖率”刻画项目与劳动力市场的匹配度。
+
+首先，将项目对任务 $(o,j)$ 的覆盖度定义为全部课程中的最大相似度：
+\begin{equation}
+    c_{o,j}=\max_{m\in\{1,\ldots,M\}} s_{m,o,j}.
+\end{equation}
+总体就业得分为
+\begin{equation}
+    E=\sum_{o\in O} w_o \cdot \sum_{j\in J(o)} v_{o,j}\cdot c_{o,j}.
+\end{equation}
+为度量单门课程的贡献，定义\textbf{边际就业价值}。记 $E^{(-m)}$ 为移除课程 $m$ 后的就业得分：
+\begin{equation}
+    E^{(-m)}=\sum_{o\in O} w_o \cdot \sum_{j\in J(o)} v_{o,j}\cdot \max_{n\neq m} s_{n,o,j}.
+\end{equation}
+则课程 $m$ 的边际贡献为
+\begin{equation}
+    \Delta E_m=E-E^{(-m)}.
+\end{equation}
+$\Delta E_m$ 的含义是：若移除课程 $m$，项目与当前劳动力市场的契合度会下降多少；$\Delta E_m$ 越大，该课程在就业轴上越\emph{不可替代}。
+
+\paragraph{（轴二）人文价值}
+人文轴关注课程对学生\emph{非职业性能力}的培养。我们以锚文本相似度作为简洁、可复现的度量：
+\begin{equation}
+    H_m=\sum_{k\in\{\mathrm{civic,agency,wellbeing,lifelong}\}} \mathrm{sim}(t_m, b_k).
+\end{equation}
+其中 $b_k$ 为预定义的人文锚文本。四个维度及其锚定关键词如下：
+\begin{itemize}[nosep, leftmargin=1.5em]
+    \item \textbf{公民素养}：\texttt{ethics}, \texttt{public}, \texttt{civic}, \texttt{law}, \texttt{compliance}, \texttt{responsibility}；
+    \item \textbf{能动性}：\texttt{decision}, \texttt{leadership}, \texttt{management}, \texttt{planning}, \texttt{strategy}, \texttt{autonomy}；
+    \item \textbf{身心福祉}：\texttt{safety}, \texttt{health}, \texttt{wellbeing}, \texttt{risk}, \texttt{care}, \texttt{quality}；
+    \item \textbf{终身学习}：\texttt{learning}, \texttt{training}, \texttt{skill}, \texttt{development}, \texttt{professional}, \texttt{continuous}。
+\end{itemize}
+该轴用于识别那些虽不直接提升短期就业匹配、但有益于学生长期发展与社会公共价值的课程。
+
+\paragraph{（轴三）AI 重叠度}
+AI 重叠轴度量课程内容与 Gen-AI 能力维度之间的\emph{替代压力}。有别于基于关键词或不透明词典的做法，我们将 AI 重叠度定义为“课程九维能力足迹”与“Gen-AI 在各维度上的独立交付强度”的加权重叠，完整复用前述九维能力量表参数 $(M_k,s_k,c_k,\rho_k)$，从而避免主观赋权。
+
+首先定义维度门控（两种口径）。两者仅在指示函数的成立条件上不同；取值为 1 时不改变数值本身：
+\begin{equation}
+    I_k=\mathbf{1}[\rho_k\le 0], \qquad I_k^{\mathrm{strict}}=\mathbf{1}[\rho_k<0].
+\end{equation}
+其中 $I_k$ 允许“不确定／平衡”维度计入压力，$I_k^{\mathrm{strict}}$ 只计入“明确偏替代”的维度，用于构造保守的删减条件。维度层可替代强度定义为
+\begin{equation}
+    a_k=M_k\cdot s_k\cdot I_k, \qquad a_k^{\mathrm{strict}}=M_k\cdot s_k\cdot I_k^{\mathrm{strict}}.
+\end{equation}
+课程 $m$ 的 AI 重叠度（两种口径）为
+\begin{equation}
+    A_m=\sum_{k=1}^{9} w_{m,k}\,a_k, \qquad A_m^{\mathrm{strict}}=\sum_{k=1}^{9} w_{m,k}\,a_k^{\mathrm{strict}}.
+\end{equation}
+$A_m$ 反映课程与 Gen-AI 能力维度的总体重叠压力，$A_m^{\mathrm{strict}}$ 反映来自“已证实替代”维度的保守压力。该定义与前两问的能力维度研究保持一致，且只依赖课程文本（名称与描述）。
+
+\paragraph{三轴决策规则：保留／改造／删减}
+基于三轴指标给出课程决策规则，直观逻辑如下：
+\begin{itemize}
+    \item \textbf{删减（PRUNE）}：课程同时满足“就业边际低”“人文价值低”与“严格口径 AI 重叠极高”。此类课程缺乏就业与人文支撑，且核心产出可由 Gen-AI 独立交付，建议从培养方案中移除。
+    \item \textbf{改造（TRANSFORM）}：课程 AI 重叠度高，但不满足保守的删减条件。此类课程不应删除，而应重新设计（如压缩可由 Gen-AI 直接生成的产出，转向由人主导的过程性证据、现场推理、伦理思辨与人机协作能力）。
+    \item \textbf{保留（KEEP）}：其余课程维持现状。
+\end{itemize}
+
+为保证跨院校可迁移、避免臆造常数，阈值取项目内部的经验分位数（有学分数据时用学分加权分位数，否则用均匀分位数）：
+\begin{equation}
+    e_{\mathrm{low}}=Q_{0.25}(\Delta E_m),\qquad
+    h_{\mathrm{low}}=Q_{0.25}(H_m),\qquad
+    a_{\mathrm{high}}=Q_{0.75}(A_m),\qquad
+    a_{\mathrm{strict\_high}}=Q_{0.90}(A_m^{\mathrm{strict}}).
+\end{equation}
+最终决策规则为
+\begin{align}
+    \mathrm{PRUNE}(m) &= \mathbf{1}\Big[(\Delta E_m\le e_{\mathrm{low}})\land(H_m\le h_{\mathrm{low}})\land(A_m^{\mathrm{strict}}\ge a_{\mathrm{strict\_high}})\Big],\\
+    \mathrm{TRANSFORM}(m) &= \mathbf{1}\Big[\neg \mathrm{PRUNE}(m)\land(A_m\ge a_{\mathrm{high}})\Big],\\
+    \mathrm{KEEP}(m) &= 1-\mathrm{PRUNE}(m)-\mathrm{TRANSFORM}(m).
+\end{align}
+
+将上述规则应用于三个代表性培养项目，结果汇总于表~\ref{tab:transform_all_programs}。
+
+\begin{table}[H]
+\centering
+\caption{三个项目的课程改造建议。所有被标记课程均为“改造”，没有课程达到“删减”条件，反映模型对课程裁撤持保守立场。$A^s$ 即 $A^{\mathrm{strict}}$。}
+\label{tab:transform_all_programs}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X c c c c >{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+\textbf{项目} & \textbf{课程（代码）} & $\boldsymbol{\Delta E}$ & $\boldsymbol{H}$ & $\boldsymbol{A}$ & $\boldsymbol{A^{s}}$ & \textbf{前两大维度} \\
+\midrule
+\multicolumn{7}{l}{\textit{Generations 法庭速记}（1 门课程标记改造）} \\
+\cmidrule(l){1-7}
+& \href{https://www.generations.edu/academics/associates-degree-programs/court-reporting-major/court-reporting-courses-overview/}{CR-CAT-1} Machine Shorthand Theory（机器速记理论） & 1.000 & 0.0 & 0.584 & 0.453 & D8=0.53, D9=0.42 \\
+\midrule
+\multicolumn{7}{l}{\textit{卡内基梅隆大学 MRSD}（3 门课程标记改造）} \\
+\cmidrule(l){1-7}
+& \href{https://mrsd.ri.cmu.edu/curriculum/}{16-642} Manipulation, Estimation \& Control（操作、估计与控制） & 0.000 & 0.0 & 0.330 & 0.330 & D3=0.53, D4=0.45 \\
+& \href{https://mrsd.ri.cmu.edu/curriculum/}{16-697} Intro to Robotics Business（机器人商业导论） & 0.000 & 0.5 & 0.371 & 0.371 & D3=0.51, D4=0.33 \\
+& \href{https://mrsd.ri.cmu.edu/curriculum/}{16-698} Adv Topics in Robotics Business（机器人商业专题） & 0.000 & 0.0 & 0.404 & 0.404 & D3=0.64, D4=0.31 \\
+\midrule
+\multicolumn{7}{l}{\textit{UTI 柴油技术}（2 门课程标记改造）} \\
+\cmidrule(l){1-7}
+& \href{https://catalogs.uti.edu/diesel-programs}{DT13-162} Steering \& Suspension Systems（转向与悬架系统） & 0.000 & 0.0 & 0.336 & 0.058 & D7=0.48, D2=0.18 \\
+& \href{https://catalogs.uti.edu/diesel-programs}{DT13-211} Diesel Engines（柴油发动机） & 0.000 & 0.0 & 0.380 & 0.055 & D7=0.60, D2=0.12 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{院校层面的策略建议}
+\label{subsubsec:institutional_recommendations}
+
+值得注意的是，三个项目的删减清单均为空，全部建议落在“改造”而非“删减”上。这与现实相符：教育改革是渐进推进的，而非靠不切实际的整体裁撤。下面为三所院校的负责人给出针对性的 Gen-AI 融合策略。
+
+\paragraph{Generations College：法庭速记项目}
+
+\begin{enumerate}[label=\roman*.]
+    \item \textbf{重新定义核心能力：从“速度”到“判断”}。传统法庭速记强调每分钟 225 词以上的实时转录速度，而 Gen-AI 不断进步的语音识别能力正在改变学生需要训练的“可迁移技能”边界。建议将课程重心从“机械式速度训练”转向“实时核验与语义判断”，培养学生在 AI 草稿上进行法律术语纠正、说话人辨识与庭审语境理解的能力~\citep{mughal2025beyondautomationho}。
+    \item \textbf{引入人机协作工作流}。课程应设计 AI 辅助速记实验模块，让学生对 AI 实时转录输出进行人工干预、标注存疑段落，并对 AI 错误做归因分析。这不仅增强学生对 AI 局限的认识，也为其未来职业中的人机协作打下基础。
+    \item \textbf{强化法律伦理与责任考核}。庭审记录具有法律效力，AI 生成内容的准确性责任最终由人承担。课程应增设“AI 输出审计”单元，培养学生识别 AI 幻觉、偏见与隐私泄露风险的能力。
+\end{enumerate}
+
+\paragraph{卡内基梅隆大学：MRSD 项目}
+
+\begin{enumerate}[label=\roman*.]
+    \item \textbf{从“算法实现”到“系统集成与边界条件”}。Gen-AI 已能生成高质量的控制算法代码与优化求解器。建议 16-642《操作、估计与控制》压缩传统算法推导与编码训练，将重心转向：（a）真实物理系统中的传感器噪声、执行器时延与环境不确定性；（b）对 AI 生成代码的安全审计与边界条件测试；（c）人机协作场景中的故障恢复与伦理决策。
+    \item \textbf{商业课程聚焦“不可自动化”的战略判断}。16-697 与 16-698 两门商业课程应减少对市场分析报告、财务模型等 Gen-AI 可快速生成内容的依赖，将重心转向：（a）技术路线图的战略取舍与时机判断；（b）跨文化团队管理与利益相关方谈判；（c）技术伦理与社会责任案例研究。
+    \item \textbf{设立“AI 素养”横向模块}。鉴于 MRSD 学生未来将领导机器人研发团队，建议在项目层面设置 AI 素养必修模块，涵盖大语言模型的能力边界、提示工程最佳实践、AI 系统的可解释性与审计方法；这与“将 AI 能力从个人尝试提升为制度化课程设计与政策框架”的高等教育证据一致~\citep{jogezai2025generativeartifici,wong2025thefutureoflearnin}。
+\end{enumerate}
+
+\paragraph{Universal Technical Institute：柴油技术项目}
+
+\begin{enumerate}[label=\roman*.]
+    \item \textbf{将 AI 诊断工具纳入实操训练}。现代柴油车辆配备 OBD-II 诊断接口与 AI 故障预测系统。建议增设“AI 诊断工具实操”模块，让学生学会解读 AI 生成的故障代码、评估 AI 建议的可靠性，并依据 AI 提示做出实体检查与维修决策。
+    \item \textbf{强化“AI 无法替代”的实操技能}。AI 虽可辅助诊断，实际的拆装、标定与维修仍需人类技师。课程应清晰划分“AI 可辅助”与“AI 不可替代”的技能边界，提高考核中动手实操的权重，降低对理论知识记忆的依赖。
+    \item \textbf{引入电动化与混合动力转型内容}。随着运输行业向电动化转型，传统柴油技术的市场需求将逐步收缩。建议增设电动与混合动力系统模块，帮助学生建立跨技术平台的适应力，降低单一技术路径带来的职业风险。
+\end{enumerate}
+
+\paragraph{跨院校通用建议}
+
+除上述院校专属建议外，我们提出三条跨院校通用原则：
+\begin{itemize}
+    \item \textbf{评估体系转型：从“结果”到“过程”}。传统评估聚焦学生最终提交的成果（论文、代码、报告），而 Gen-AI 使这些成果的“自动生成”成为可能。建议将评估重心转向过程性证据——现场口头答辩、实时问题求解、协作过程记录等——以保证评估的效度与公平~\citep{harris2024processoverproduct}。
+    \item \textbf{师资发展先行}。课程改造的前提是教师具备 Gen-AI 素养。院校应优先投入师资培训，使教师理解 Gen-AI 的能力边界、掌握人机协作教学设计方法，并在课堂上示范负责任的 AI 使用~\citep{jogezai2025generativeartifici}。
+    \item \textbf{持续监测与迭代}。Gen-AI 能力快速演进，当前“不可替代”的维度未来可能被突破。建议院校建立年度课程审计机制，定期重新评估三轴指标，并随 Gen-AI 能力演进动态调整课程设计；同时需要“允许使用但划定边界”的明确制度化政策，以减少灰色地带带来的学习与诚信张力~\citep{hamerman2024aninvestigationofg,hashemi2025navigatingthedoubl}。
+\end{itemize}

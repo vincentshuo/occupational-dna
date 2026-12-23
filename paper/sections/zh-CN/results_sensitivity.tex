@@ -1,0 +1,81 @@
+\section{仿真结果与敏感性分析}
+
+\subsection{职业选择的敏感性分析}
+
+在最大面积三角形搜索中，穷举全部职业组合的计算复杂度为 $O(n^3)$，其中 $n$ 为职业总数。O*NET 数据库含 1000 余个职业，暴力枚举耗时与资源开销过高。为此我们采用“候选剪枝”策略：对每个领域（STEM／技工／艺术）选取距本领域中心最远的前 $M$ 个职业，加上各特征轴上最极端的职业，构成候选池，仅在候选池内做三重循环搜索。
+
+\paragraph{验证方法}
+为验证剪枝不会漏掉真正的最优解，我们对候选规模 $M$ 做敏感性扫描，取 $M\in\{200,400,800\}$ 三档：
+\begin{itemize}
+    \item $M=200$：候选池紧凑，计算效率最高；
+    \item $M=400$：候选池扩大一倍，覆盖更多边缘职业；
+    \item $M=800$：候选池接近领域内全部职业规模，近似完全枚举。
+\end{itemize}
+
+三种候选规模下最大面积三角形的求解结果见表~\ref{tab:sensitivity_M}。
+
+\begin{table}[H]
+\centering
+\caption{候选规模敏感性检验：不同 $M$ 下的最优三角形}
+\label{tab:sensitivity_M}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+候选规模 $M$ & 三角形面积 & 最短边长 & 三点是否一致 & 面积差异 \\
+\midrule
+200 & 0.2622 & 0.7514 & 基准 & --- \\
+400 & 0.2622 & 0.7514 & 一致 & 0\% \\
+800 & 0.2622 & 0.7514 & 一致 & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+三次求解返回相同的职业组合与三角形面积，同一个“职业三角形”在全部测试中胜出，说明结果是稳健的，而非数学上的巧合。面积差异为 0\%，远低于 5\% 的阈值标准，因此我们判定三职业配置对候选规模的选取具有稳健性。
+
+\subsection{就业去向 $O$ 的结构敏感性}
+
+就业轴唯一的外生语义输入是目标职业集合 $O$。若 $O$ 的定义口径改变，$J(o)$、$v_{o,j}$ 与 $\Delta E_m$ 将发生系统性偏移，从而改变“劳动力市场匹配率”的含义。为检验模型跨院校外推的边界，我们只改变 $O$，固定 $H_m$、$A_m$、$A_m^{\mathrm{strict}}$ 与分位数阈值策略，$w_o$ 取均匀分布。
+
+我们基于 O*NET 的相关职业表（Primary-Short／Primary-Long）构造三档口径：$O_{\text{narrow}}$ 为最直接的 SOC，$O_{\text{medium}}$ 增加 1--2 个邻近 SOC，$O_{\text{wide}}$ 再扩展 2--4 个相关 SOC。三档 $O$ 的定义见表~\ref{tab:o_variants_def}。
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{目标职业集合 $O$ 的三档口径（SOC）}
+\label{tab:o_variants_def}
+\begin{tabular}{@{}lp{9cm}@{}}
+\toprule
+项目 & $O_{\text{narrow}}$ / $O_{\text{medium}}$ / $O_{\text{wide}}$ \\
+\midrule
+MRSD（CMU） & 17-2199.08 \newline
+17-2199.08, 17-2199.05, 17-2072.00 \newline
+17-2199.08, 17-2199.05, 17-2072.00, 17-2112.03, 17-2141.02, 17-2011.00, 17-2071.00 \\
+\midrule
+UTI 柴油技术 & 49-1011.00 \newline
+49-1011.00, 51-1011.00, 47-1011.00 \newline
+49-1011.00, 51-1011.00, 47-1011.00, 43-1011.00, 37-1011.00, 39-1014.00, 45-1011.00 \\
+\midrule
+Generations 法庭速记 & 27-3092.00 \newline
+27-3092.00, 43-6012.00, 43-4031.00 \newline
+27-3092.00, 43-6012.00, 43-4031.00, 43-4021.00, 31-9094.00, 43-9061.00, 43-9021.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+对每个 $O^{(r)}$，我们重新计算 $E^{(r)}$ 与 $\Delta E_m^{(r)}$，仅重算就业阈值 $e_{\mathrm{low}}^{(r)}$，三轴规则保持不变。稳健性结果见表~\ref{tab:o_variants_robustness}。三档口径下，三个项目的改造集合一致性均为 1.00，全部课程标签稳定率均为 1.00。与此同时，UTI 与法庭速记项目的 $\Delta E$ 排名稳定性明显下降（$\tau=0.29/0.14$），说明就业轴对 $O$ 的定义口径敏感。
+
+\begin{table}[H]
+\centering
+\caption{$O$ 定义口径变化下的稳健性指标（窄口径对比宽口径）}
+\label{tab:o_variants_robustness}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+项目 & 改造集合 Jaccard $J$ & Kendall $\tau$ & 课程最低稳定率 \\
+\midrule
+MRSD（CMU） & 1.00 & 0.83 & 1.00 \\
+UTI 柴油技术 & 1.00 & 0.29 & 1.00 \\
+Generations 法庭速记 & 1.00 & 0.14 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+据此确立外推边界：当 $J$ 较高时，核心改革建议主要由 AI 重叠度驱动，跨院校推广性强；当 $\tau$ 明显下降时，就业轴对 $O$ 的依赖增大，外推需要重新指定 $O$ 的定义口径。因此我们强调：\textbf{模型可以迁移，但 $O$ 不能默认迁移}。

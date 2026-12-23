@@ -1,0 +1,41 @@
+%!TeX program = xelatex
+%!TeX encoding = UTF-8
+% 中文版：以英文终稿 main.tex 为唯一基准，版式、图表、参考文献与之共用。
+
+\input{preamble}
+
+\linespread{1.1}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\keywordsname}{关键词}
+\renewcommand{\appendixpagename}{附录}
+\renewcommand{\appendixtocname}{附录}
+
+\title{重塑职业 DNA：生成式人工智能时代的演化策略}
+\author{Team \# 2621043}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+\input{sections/zh-CN/abstract}
+\end{abstract}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\input{sections/zh-CN/introduction}
+\input{sections/zh-CN/assumptions}
+\input{sections/zh-CN/model_construction}
+\input{sections/zh-CN/results_sensitivity}
+\input{sections/zh-CN/discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\input{sections/zh-CN/appendices}
+
+\newpage
+\input{sections/zh-CN/ai_tools_report}
+
+\end{document}

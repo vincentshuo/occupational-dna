@@ -1,0 +1,64 @@
+% 中英文版共用的版式层
+\documentclass{mcmthesis} % 核心文档类 
+\usepackage[fontset=fandol]{ctex}
+
+% --- 行间距与段落间距压缩（符合MCM规范）---
+\linespread{0.95}  % 略微压缩行间距（单倍行距为1.0）
+\setlength{\parskip}{0.3\baselineskip}  % 减少段落间距（默认0.5）
+\usepackage{indentfirst}  % 首段也缩进
+\setlength{\parindent}{2em}  % 段首空两格
+
+\mcmsetup{
+  tcn = {2621043},            % 修改为您的控制编号 
+  problem = {F},              % 参赛题号 (A, B, C, D, E, F) [5, 16]
+  sheet = true,               % 启用 Summary Sheet 自动生成 
+  titleinsheet = true,        % 在摘要页显示文章标题
+  keywordsinsheet = true,     % 在摘要页显示关键词
+  titlepage = false,          % 2026规则下不强制要求额外封面页 [17]
+  abstract = true             % 保持摘要环境可用
+}
+
+% --- 加载公认的权威学术宏包 ---
+\usepackage{newtxtext, newtxmath}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{tocloft}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, fit, backgrounds}
+\usepackage[labelfont={bf,sf}, font=normalsize]{caption}
+\usepackage{lastpage}
+\usepackage{setspace}
+\usepackage{amsthm}
+\usepackage[numbers]{natbib}
+\usepackage{xurl}  % 允许 URL 在任意位置换行
+\usepackage{hyperref}
+\newtheoremstyle{scplain}{}{}{\itshape}{}{\bfseries\scshape}{.}{.5em}{}
+\theoremstyle{scplain}
+\newtheorem{theorem}{Theorem}[section]
+\newlength{\figwidthsingle}
+\setlength{\figwidthsingle}{89mm}
+\newlength{\figwidthdouble}
+\setlength{\figwidthdouble}{183mm}
+\graphicspath{{./}}
+
+% --- 源代码高亮风格定义 ---
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\lstset{
+  language=Python,
+  basicstyle=\small\ttfamily,
+  keywordstyle=\color{blue},
+  commentstyle=\color{codegreen},
+  stringstyle=\color{orange},
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  showstringspaces=false
+}
